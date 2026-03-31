@@ -1,6 +1,8 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../../models/User");
+require('dotenv').config(); // 
+
 
 //register
 const registerUser = async (req, res) => {
@@ -64,9 +66,10 @@ const loginUser = async (req, res) => {
         email: checkUser.email,
         userName: checkUser.userName,
       },
-      "CLIENT_SECRET_KEY",
+      process.env.JWT_SECRET,
       { expiresIn: "60m" }
     );
+
 
     res.cookie("token", token, { httpOnly: true, secure: false }).json({
       success: true,
@@ -106,7 +109,7 @@ const authMiddleware = async (req, res, next) => {
     });
 
   try {
-    const decoded = jwt.verify(token, "CLIENT_SECRET_KEY");
+   const decoded = jwt.verify(token, process.env.JWT_SECRET)
     req.user = decoded;
     next();
   } catch (error) {
